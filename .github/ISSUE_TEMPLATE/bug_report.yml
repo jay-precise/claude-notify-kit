@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove private paths, project names and chat text before you post.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected instead, and any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run install.ps1
+        2. Ask Claude ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      description: See the VERSION file in the folder you installed from.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win+R and run winver.
+      placeholder: Windows 11 25H2
+    validations:
+      required: true
+  - type: dropdown
+    id: place
+    attributes:
+      label: Where do you use Claude Code?
+      options: [VS Code extension, VS Code terminal, Windows Terminal, Other terminal]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Last recorded problem
+      description: The text of %USERPROFILE%\.claude\hooks\notify-last-problem.txt, if that file exists.
+      render: text

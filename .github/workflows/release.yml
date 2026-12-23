@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the tests in Windows PowerShell
+        shell: powershell
+        run: .\tests\run.ps1
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag and VERSION match
+        run: test "${GITHUB_REF_NAME#v}" = "$(cat VERSION)"
+      - name: Build the zip
+        run: |
+          mkdir claude-notify-kit
+          cp kit/* LICENSE VERSION claude-notify-kit/
+          zip -r "claude-notify-kit-$GITHUB_REF_NAME.zip" claude-notify-kit
+          sha256sum "claude-notify-kit-$GITHUB_REF_NAME.zip" > "claude-notify-kit-$GITHUB_REF_NAME.zip.sha256"
+      - name: Take the notes for this version from the changelog
+        run: |
+          awk -v v="[${GITHUB_REF_NAME#v}]" '/^## /{on=index($0,v)>0;next} /^\[[^]]*\]: /{next} on' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" claude-notify-kit-*.zip claude-notify-kit-*.sha256 --verify-tag --title "Claude Notify Kit $GITHUB_REF_NAME" --notes-file notes.md

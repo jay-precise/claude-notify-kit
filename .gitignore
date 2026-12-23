@@ -1,0 +1,12 @@
+dist/
+*.zip
+*.dll
+*.log
+*.bak-*
+.env
+.env.*
+__pycache__/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
